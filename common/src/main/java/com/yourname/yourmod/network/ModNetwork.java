@@ -2,6 +2,7 @@ package com.yourname.yourmod.network;
 
 import com.yourname.yourmod.ExampleMod;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 public class ModNetwork {
@@ -14,11 +15,12 @@ public class ModNetwork {
             context.queue(() -> {
                 ServerPlayer player = (ServerPlayer) context.getPlayer();
 
-                // Read the message directly from the payload object
-                ExampleMod.LOGGER.info("Received packet from {}: {}", player.getName().getString(), payload.message());
+                // NEVER trust data from the client: a modified client can send any packet, at any time.
+                // Before changing game state here, check permissions, distance, cooldowns, etc. on the server.
+                ExampleMod.LOGGER.debug("Received example packet from {}", player.getName().getString());
 
-                // Example action: Heal the player as a response to the packet
-                player.heal(20.0f);
+                // Example action: Echo the message back to the player who sent it
+                player.sendSystemMessage(Component.literal("The server received: " + payload.message()));
             });
         });
     }

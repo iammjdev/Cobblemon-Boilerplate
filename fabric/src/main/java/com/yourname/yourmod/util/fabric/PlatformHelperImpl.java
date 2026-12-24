@@ -1,4 +1,4 @@
-package com.yourname.yourmod.fabric.util;
+package com.yourname.yourmod.util.fabric;
 
 import net.fabricmc.loader.api.FabricLoader;
 

@@ -1,4 +1,4 @@
-package com.yourname.yourmod.neoforge.util;
+package com.yourname.yourmod.util.neoforge;
 
 import net.neoforged.fml.loading.FMLLoader;
 

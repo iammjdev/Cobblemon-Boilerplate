@@ -12,6 +12,16 @@ architectury {
     minecraft = project.minecraft_version
 }
 
+// Values from gradle.properties that fill the ${...} placeholders in fabric.mod.json and neoforge.mods.toml
+ext.modMetadata = [
+        version        : project.mod_version,
+        mod_id         : project.mod_id,
+        mod_name       : project.mod_name,
+        mod_author     : project.mod_author,
+        mod_description: project.mod_description,
+        mod_license    : project.mod_license
+]
+
 allprojects {
     group = rootProject.maven_group
     version = rootProject.mod_version

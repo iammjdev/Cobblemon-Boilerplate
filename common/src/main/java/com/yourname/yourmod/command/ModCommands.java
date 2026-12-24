@@ -21,7 +21,10 @@ public class ModCommands {
                 .then(Commands.literal("reload")
                         .executes(cmd -> {
                             // Reload the config when the command is run
-                            ModConfig.load();
+                            if (!ModConfig.load()) {
+                                cmd.getSource().sendFailure(Component.literal("Failed to reload the configuration, see the server log for details."));
+                                return 0;
+                            }
                             cmd.getSource().sendSuccess(() -> Component.literal("Configuration reloaded successfully!"), true);
                             return 1;
                         }))

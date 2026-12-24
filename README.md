@@ -1,38 +1,50 @@
-# Cobblemon Boilerplate
+# Cobblemon Multi-Loader Template
 
-![Fabric](https://img.shields.io/badge/Fabric-1.21.1-dbcaab?style=for-the-badge&logo=curseforge)![NeoForge](https://img.shields.io/badge/NeoForge-1.21.1-e08328?style=for-the-badge&logo=curseforge)![Cobblemon](https://img.shields.io/badge/Cobblemon-1.7.3+-cb303c?style=for-the-badge)
+![Fabric](https://img.shields.io/badge/Fabric-1.21.1-dbcaab?style=for-the-badge&logo=curseforge) ![NeoForge](https://img.shields.io/badge/NeoForge-1.21.1-e08328?style=for-the-badge&logo=curseforge) ![Cobblemon](https://img.shields.io/badge/Cobblemon-1.7.3+-cb303c?style=for-the-badge)
 
-## 🚀 What's This?
+A clean, ready-to-use template for creating Cobblemon mods that run on both **Fabric and NeoForge** simultaneously.
 
-A ready-to-go template for building Cobblemon mods that work on **both Fabric and NeoForge**.
+## Key Features
 
-- 🎯 **One Code, Many Loaders** – Fabric & NeoForge, no copy-paste nonsense
-- 💬 **Modern Networking** – Built with Minecraft 1.21.1's new `CustomPacketPayload` system
-- ⚙️ **Config System** – JSON configs that just work out of the box
-- 🛠️ **Commands Ready** – Brigadier commands work across all platforms
-- 🤝 **Kotlin Friendly** – Talk to Cobblemon's Kotlin events from Java
-- 📦 **Smart Gradle** – Publish to CurseForge & Modrinth in one go
+- **Cross-Platform by Design**: Write your code once in the `common` module, and it works on both Fabric and NeoForge.
+- **Modern Networking**: Uses Minecraft 1.21.1's `CustomPacketPayload` system for future-proof networking.
+- **Simple Configuration**: A straightforward JSON-based config system is included out of the box.
+- **Kotlin Interop**: Seamlessly listen to Cobblemon's Kotlin events from your Java code.
+- **Effortless Publishing**: Publish to CurseForge and Modrinth with a single Gradle command.
 
-## 📁 Project Structure
+## Requirements
+
+- **JDK 21**. Gradle itself must run on it, so make sure `JAVA_HOME` points to a JDK 21 (check with `./gradlew --version`).
+
+## Getting Started
+
+1. **Configure Your Mod**:
+   - Run the setup script once from the project root. It renames the mod ID, packages, classes and metadata for you:
+     ```
+     java SetupMod.java my_mod com.yourdomain.mymod "My Mod" "Your Name"
+     ```
+   - Edit `gradle.properties` to change your `mod_version`, `mod_description`, and other details later.
+   - Choose a license for your mod: the script sets `LICENSE.txt` and `mod_license` to "All rights reserved".
+2. **Start Coding**:
+   - Place your shared code in `common/src/main/java/`.
+3. **Test**:
+   - Run `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient`.
+4. **Build**:
+   - Run `./gradlew build` to create your mod JARs in `fabric/build/libs/` and `neoforge/build/libs/`.
+
+## Project Structure
 
 ```
-cobblemon-boilerplate/
-├── common/          → Shared code for both loaders
-├── fabric/          → Fabric-specific stuff
-├── neoforge/        → NeoForge-specific stuff
-└── gradle/          → Build config
+.
+├── common/      # Shared code for both loaders
+├── fabric/      # Fabric-specific implementation
+└── neoforge/    # NeoForge-specific implementation
 ```
 
-Put your main code in `common/` and it'll work everywhere. Only put loader-specific code in `fabric/` or `neoforge/`.
+## License
 
-## 🔧 Making Your First Mod
+This template is released under [CC0 1.0](LICENSE.txt): use it for any mod, no credit required.
 
-1. **Rename your mod** in `gradle.properties`
-2. **Replace package names** (`com.example` → your own)
-3. **Drop code in `common/src/main/java/`**
-4. **Build & test** in your Test Server
+## Need Help?
 
-## 📚 Need Help?
-
-- Join Nova Co. discord: [discord.gg/gUAA4vjHjw]
-
+Join the [Nova Co. Discord](https://discord.gg/gUAA4vjHjw) for support and questions.

@@ -7,7 +7,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'example_mod'
+rootProject.name = settings.getProperty("mod_id")
 
 // Dynamic Platform Loading
 def platforms = settings.getProperty("enabled_platforms").split(",")
