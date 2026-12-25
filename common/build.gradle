@@ -17,4 +17,12 @@ dependencies {
 
     // Cobblemon API
     modCompileOnly "com.cobblemon:mod:$rootProject.cobblemon_version"
+
+    // Unit tests (run by ./gradlew build)
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+    useJUnitPlatform()
 }
