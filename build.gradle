@@ -104,7 +104,8 @@ publishMods {
     String discordWebhook = resolveEnv("DISCORD_WEBHOOK")
 
     // Safely disables publishing if tokens are missing (prevents crashes during normal dev)
-    dryRun = modrinthToken == null || curseforgeToken == null || discordWebhook == null
+    // The Discord webhook is optional, so it does not affect the dry run
+    dryRun = modrinthToken == null || curseforgeToken == null
 
     def cfOptions = curseforgeOptions {
         accessToken = curseforgeToken
@@ -120,38 +121,43 @@ publishMods {
         minecraftVersions.add(rootProject.minecraft_version)
     }
 
-    curseforge("curseforgeFabric") {
-        from cfOptions
-        file project(":fabric")
-        modLoaders.add("fabric")
-        requires("fabric-api")
-        requires("cobblemon")
-        requires("architectury-api")
+    // Only register targets for loaders listed in enabled_platforms (see settings.gradle)
+    if (findProject(":fabric") != null) {
+        curseforge("curseforgeFabric") {
+            from cfOptions
+            file project(":fabric")
+            modLoaders.add("fabric")
+            requires("fabric-api")
+            requires("cobblemon")
+            requires("architectury-api")
+        }
+
+        modrinth("modrinthFabric") {
+            from mrOptions
+            file project(":fabric")
+            modLoaders.add("fabric")
+            requires("fabric-api")
+            requires("cobblemon")
+            requires("architectury-api")
+        }
     }
 
-    modrinth("modrinthFabric") {
-        from mrOptions
-        file project(":fabric")
-        modLoaders.add("fabric")
-        requires("fabric-api")
-        requires("cobblemon")
-        requires("architectury-api")
-    }
+    if (findProject(":neoforge") != null) {
+        curseforge("curseforgeNeoForge") {
+            from cfOptions
+            file project(":neoforge")
+            modLoaders.add("neoforge")
+            requires("cobblemon")
+            requires("architectury-api")
+        }
 
-    curseforge("curseforgeNeoForge") {
-        from cfOptions
-        file project(":neoforge")
-        modLoaders.add("neoforge")
-        requires("cobblemon")
-        requires("architectury-api")
-    }
-
-    modrinth("modrinthNeoForge") {
-        from mrOptions
-        file project(":neoforge")
-        modLoaders.add("neoforge")
-        requires("cobblemon")
-        requires("architectury-api")
+        modrinth("modrinthNeoForge") {
+            from mrOptions
+            file project(":neoforge")
+            modLoaders.add("neoforge")
+            requires("cobblemon")
+            requires("architectury-api")
+        }
     }
 
     if (discordWebhook != null) {
