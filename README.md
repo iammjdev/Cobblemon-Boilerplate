@@ -32,6 +32,13 @@ A clean, ready-to-use template for creating Cobblemon mods that run on both **Fa
    - For a dedicated server, run `./gradlew :fabric:runServer` or `./gradlew :neoforge:runServer`. The dev server may not exit after `stop`: once the world is saved, press Ctrl+C.
 4. **Build**:
    - Run `./gradlew build` to create your mod JARs in `fabric/build/libs/` and `neoforge/build/libs/`.
+5. **Publish** (optional):
+   - Copy `.env.template` to `.env` and set `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`. Both are required: without them, publishing is only a dry run.
+   - Set `DISCORD_WEBHOOK` to announce releases on Discord, or delete that line to skip it.
+   - Set `modrinth_id` and `curseforge_id` in `gradle.properties` to your project IDs.
+   - Write your release notes in `CHANGELOG.md`, then run `./gradlew build publishMods`.
+
+To target only one loader, set `enabled_platforms` in `gradle.properties` to `fabric` or `neoforge`.
 
 ## Project Structure
 
