@@ -21,7 +21,6 @@ public class ModConfig {
     public static class ConfigData {
         public boolean enableCustomFeatures = true;
         public int maxPokemonLevel = 100;
-        public String discordWebhookUrl = "";
     }
 
     /**
