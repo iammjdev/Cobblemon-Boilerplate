@@ -114,6 +114,9 @@ public class SetupMod {
         Files.writeString(LICENSE, "Copyright (c) " + Year.now() + " " + author + "\nAll rights reserved.\n");
         // The donation link belongs to the template author, not to your mod
         Files.deleteIfExists(Path.of(".github/FUNDING.yml"));
+        // These workflows serve the template author: their Discord feed and the template's own test
+        Files.deleteIfExists(Path.of(".github/workflows/discord_notify.yml"));
+        Files.deleteIfExists(Path.of(".github/workflows/template_check.yml"));
 
         System.out.println("Done! Main class: " + pkg + "." + mainClass);
         System.out.println("Next steps:");

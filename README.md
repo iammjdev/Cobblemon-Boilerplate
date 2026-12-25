@@ -2,7 +2,7 @@
 
 ![Fabric](https://img.shields.io/badge/Fabric-1.21.1-dbcaab?style=for-the-badge&logo=curseforge) ![NeoForge](https://img.shields.io/badge/NeoForge-1.21.1-e08328?style=for-the-badge&logo=curseforge) ![Cobblemon](https://img.shields.io/badge/Cobblemon-1.7.3+-cb303c?style=for-the-badge)
 
-A starting point for Cobblemon mods that run on both Fabric and NeoForge. Shared code goes in one `common` module, and each loader has a small module of its own.
+Use this template to make a Cobblemon mod for both Fabric and NeoForge. You write shared code in the `common` module, and each loader has a small module of its own.
 
 ## What's included
 
@@ -13,8 +13,22 @@ A starting point for Cobblemon mods that run on both Fabric and NeoForge. Shared
 - A client-to-server packet using Minecraft's `CustomPacketPayload`, with a codec test
 - A mixin on the title screen
 - A platform helper built on Architectury's `@ExpectPlatform`
-- GitHub Actions that build your mod and, optionally, post pushes to Discord
+- A GitHub Actions workflow that builds your mod
 - Publishing to Modrinth and CurseForge through Gradle
+
+## In game
+
+I took these screenshots in the Fabric development client before running the setup script, so they still say "Example Mod".
+
+The example item has its own creative tab:
+
+![Creative inventory showing the Example Mod tab with the green example item](docs/images/creative-tab.png)
+
+This is the chat after I ran `/example_mod reload` and sent the example packet to the server:
+
+![Chat showing "Configuration reloaded successfully!" and "The server received: Hello from the client"](docs/images/command.png)
+
+The template has no keybind or button that sends the packet. Call `ModNetwork.sendExamplePacketToServer("...")` from your client code.
 
 ## Versions
 
@@ -90,7 +104,7 @@ java SetupMod.java my_mod com.yourdomain.mymod "My Mod" "Your Name"
 | Mod name | `"My Mod"` | No quotes, backslashes or `?` |
 | Author | `"Your Name"` | Same as the mod name |
 
-The script renames the packages, classes, asset folders and metadata. It also replaces `LICENSE.txt` with an "All rights reserved" notice under your name, and removes the template author's donation link in `.github/FUNDING.yml`.
+The script renames the packages, classes, asset folders and metadata. It also replaces `LICENSE.txt` with an "All rights reserved" notice under your name, and removes files meant only for the template author: the donation link in `.github/FUNDING.yml` and the `discord_notify.yml` and `template_check.yml` workflows.
 
 If your terminal can't pass a character such as `é`, use a plain letter for now. Afterwards, write it in `gradle.properties` as a unicode escape, for example `Pok\u00e9mon`.
 
@@ -114,7 +128,7 @@ The first build downloads Minecraft and the dependencies, so it takes a while. Y
 - `fabric/build/libs/`
 - `neoforge/build/libs/`
 
-## Run it in development
+## Run your mod in development
 
 | Task | Fabric | NeoForge |
 | --- | --- | --- |
@@ -150,18 +164,106 @@ Write new features in `common`. Use the loader modules only for code that needs 
 
 The server can't trust packet data, because a modified client can send anything. Check permissions, distance and cooldowns in your packet handler before changing game state.
 
-## Building for one loader
+## Optional: LuxAPI
+
+[LuxAPI](https://github.com/Nova-Co/LuxAPI) is my MIT-licensed Kotlin library for Cobblemon mods. It covers commands, chest GUIs, player utilities, data storage and many Cobblemon features such as world bosses and dialogue. The template doesn't include it, so add it only if you want those tools.
+
+![Animated LuxAPI promo: commands, menus and bosses for Cobblemon mods](docs/images/luxapi-promo.webp)
+
+### The `/reload` command, with and without it
+
+Without LuxAPI, the template builds the command with Brigadier (`command/ModCommands.java`):
+
+```java
+dispatcher.register(Commands.literal(ExampleMod.MOD_ID)
+        .requires(source -> source.hasPermission(2)) // Require OP level 2
+        .then(Commands.literal("reload")
+                .executes(cmd -> {
+                    // Reload the config when the command is run
+                    if (!ModConfig.load()) {
+                        cmd.getSource().sendFailure(Component.literal("Failed to reload the configuration, see the server log for details."));
+                        return 0;
+                    }
+                    cmd.getSource().sendSuccess(() -> Component.literal("Configuration reloaded successfully!"), true);
+                    return 1;
+                }))
+);
+```
+
+With LuxAPI, you describe it with annotations:
+
+```java
+package com.yourname.yourmod.command;
+
+import com.novaco.luxapi.commons.command.annotation.Command;
+import com.novaco.luxapi.commons.command.annotation.SubCommand;
+import com.novaco.luxapi.commons.command.sender.CommandSender;
+import com.yourname.yourmod.config.ModConfig;
+
+@Command(name = "example_mod")
+public class LuxReloadCommand {
+
+    // LuxAPI needs one method for the command without a sub-command
+    public void usage(CommandSender sender) {
+        sender.sendMessage("Usage: /example_mod reload");
+    }
+
+    @SubCommand(name = "reload", permission = "example_mod.reload")
+    public void reload(CommandSender sender) {
+        sender.sendMessage(ModConfig.load()
+                ? "Configuration reloaded successfully!"
+                : "Failed to reload the configuration, see the server log for details.");
+    }
+}
+```
+
+Register it in `ExampleModFabric.onInitialize()`, and remove the `ModCommands.register()` call in `ExampleMod`:
+
+```java
+FabricCommandManager commands = new FabricCommandManager();
+commands.register(new LuxReloadCommand());
+CommandRegistrationCallback.EVENT.register(
+        (dispatcher, registryAccess, environment) -> commands.setDispatcher(dispatcher));
+```
+
+The permissions differ. With this LuxAPI version, a player needs the `example_mod.reload` permission or OP level 4, and the console needs level 2.
+
+### Dependencies for development
+
+Add to `common/build.gradle`:
+
+```groovy
+dependencies {
+    implementation "io.github.nova-co:commons:1.10.0"
+}
+```
+
+Add to `fabric/build.gradle`:
+
+```groovy
+dependencies {
+    implementation "io.github.nova-co:commons:1.10.0"
+    implementation "io.github.nova-co:core:1.10.0:official"
+    implementation "io.github.nova-co:cobblemon:1.10.0:official"
+    modImplementation("io.github.nova-co:fabric:1.10.0") {
+        exclude group: "io.github.nova-co"
+        // Without this, Fabric API modules for 1.21.3 get pulled in and the game crashes
+        exclude group: "net.fabricmc.fabric-api"
+    }
+}
+```
+
+I ran this command in the Fabric development client on Cobblemon 1.7.3. LuxAPI's `cobblemon` module is built for Cobblemon 1.8, so its Cobblemon features may not work on 1.7.3. I haven't tried NeoForge.
+
+These lines don't bundle LuxAPI into your release JAR, so don't publish with them alone. See the [installation guide](https://github.com/Nova-Co/LuxAPI#installation) for bundling, and test the built JAR in a normal game first.
+
+## Build for one loader
 
 Set `enabled_platforms` in `gradle.properties` to `fabric` or `neoforge`. The default is `fabric,neoforge`.
 
 ## GitHub Actions
 
 `build.yml` builds every push to `main` or `master` and every pull request, then uploads the JARs as an artifact.
-
-`discord_notify.yml` posts a summary of each push to `master`. To turn it on, add a repository secret named `DISCORD_WEBHOOK_URL`. Without the secret, it skips the message. You may also want to change the `thumbnail` image URL in that file.
-
-`template_check.yml` tests the template itself and is skipped in your project, so you can delete it.
-
 ## Publishing
 
 1. Copy `.env.template` to `.env`.
@@ -191,6 +293,6 @@ Ask on the [Nova Co. Discord](https://discord.gg/gUAA4vjHjw).
 
 ## Support
 
-If the template saved you some setup time, you can leave a tip to help keep it updated.
+If the template saved you setup time, a tip helps me keep it updated.
 
 [![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support_me-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/iammjdev)
