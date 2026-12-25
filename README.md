@@ -90,7 +90,7 @@ java SetupMod.java my_mod com.yourdomain.mymod "My Mod" "Your Name"
 | Mod name | `"My Mod"` | No quotes, backslashes or `?` |
 | Author | `"Your Name"` | Same as the mod name |
 
-The script renames the packages, classes, asset folders and metadata. It also replaces `LICENSE.txt` with an "All rights reserved" notice under your name.
+The script renames the packages, classes, asset folders and metadata. It also replaces `LICENSE.txt` with an "All rights reserved" notice under your name, and removes the template author's donation link in `.github/FUNDING.yml`.
 
 If your terminal can't pass a character such as `é`, use a plain letter for now. Afterwards, write it in `gradle.properties` as a unicode escape, for example `Pok\u00e9mon`.
 
@@ -188,3 +188,9 @@ The template is released under [CC0 1.0](LICENSE.txt), so you can use it for any
 ## Help
 
 Ask on the [Nova Co. Discord](https://discord.gg/gUAA4vjHjw).
+
+## Support
+
+If the template saved you some setup time, you can leave a tip to help keep it updated.
+
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support_me-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/iammjdev)

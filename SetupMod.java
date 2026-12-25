@@ -112,6 +112,8 @@ public class SetupMod {
 
         // The template itself is CC0. Your mod is yours: reserve all rights until you choose a license.
         Files.writeString(LICENSE, "Copyright (c) " + Year.now() + " " + author + "\nAll rights reserved.\n");
+        // The donation link belongs to the template author, not to your mod
+        Files.deleteIfExists(Path.of(".github/FUNDING.yml"));
 
         System.out.println("Done! Main class: " + pkg + "." + mainClass);
         System.out.println("Next steps:");
