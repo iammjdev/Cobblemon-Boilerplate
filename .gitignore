@@ -38,3 +38,8 @@ whitelist.json
 # =========================
 .DS_Store
 Thumbs.db
+
+# =========================
+# Local assistant rules
+# =========================
+CLAUDE.md
