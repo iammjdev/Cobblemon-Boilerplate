@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,11 @@ public class SetupMod {
     private static final List<Path> SOURCE_ROOTS = List.of(Path.of("common/src"), Path.of("fabric/src"), Path.of("neoforge/src"));
 
     public static void main(String[] args) throws IOException {
+        // This file must keep compiling on older JDKs (11+), or this message is never shown
+        if (Runtime.version().feature() < 21) {
+            fail("JDK 21 is required, but this is Java " + Runtime.version().feature() + ". Set JAVA_HOME to a JDK 21 and run it"
+                    + " with that JDK's java (Linux/macOS: \"$JAVA_HOME/bin/java\" SetupMod.java ...).");
+        }
         if (args.length != 4) {
             fail("Usage: java SetupMod.java <mod_id> <package> \"<Mod Name>\" \"<Author>\"");
         }
@@ -77,6 +83,7 @@ public class SetupMod {
                 OLD_PACKAGE, pkg,
                 OLD_PACKAGE.replace('.', '/'), pkg.replace('.', '/'),
                 OLD_CLASS, mainClass,
+                "Example Mod", name, // Creative tab title in en_us.json
                 OLD_ID, id);
 
         for (Path file : sources.keySet()) {
@@ -154,7 +161,7 @@ public class SetupMod {
 
     private static List<Path> walk(Path root) throws IOException {
         try (Stream<Path> files = Files.walk(root)) {
-            return new ArrayList<>(files.toList());
+            return files.collect(Collectors.toCollection(ArrayList::new));
         }
     }
 
@@ -162,7 +169,9 @@ public class SetupMod {
         if (!Files.isDirectory(root)) {
             return;
         }
-        for (Path path : walk(root).reversed()) { // Children come before their parents
+        List<Path> paths = walk(root);
+        Collections.reverse(paths); // Children come before their parents
+        for (Path path : paths) {
             if (Files.isDirectory(path)) {
                 try (Stream<Path> children = Files.list(path)) {
                     if (children.findAny().isPresent()) {
