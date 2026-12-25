@@ -29,6 +29,7 @@ A clean, ready-to-use template for creating Cobblemon mods that run on both **Fa
    - Place your shared code in `common/src/main/java/`.
 3. **Test**:
    - Run `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient`.
+   - For a dedicated server, run `./gradlew :fabric:runServer` or `./gradlew :neoforge:runServer`. The dev server may not exit after `stop`: once the world is saved, press Ctrl+C.
 4. **Build**:
    - Run `./gradlew build` to create your mod JARs in `fabric/build/libs/` and `neoforge/build/libs/`.
 

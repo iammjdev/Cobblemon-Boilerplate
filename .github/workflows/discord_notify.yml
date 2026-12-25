@@ -36,8 +36,8 @@ jobs:
           fi
 
           if [ -z "${WEBHOOK_URL:-}" ]; then
-            echo "DISCORD_WEBHOOK_URL is not configured."
-            exit 1
+            echo "::notice::DISCORD_WEBHOOK_URL is not configured. Skipping the Discord notification."
+            exit 0
           fi
 
           # 3. Build a clickable changelog for multi-commit pushes
